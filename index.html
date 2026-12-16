@@ -1136,6 +1136,100 @@
       background: var(--surface-container);
       border-color: transparent;
     }
+
+    /* Interwoven cumulative sentence highlight & study toolbar/dropdown */
+    .example-en mark.word-link {
+      background: var(--secondary-container);
+      color: var(--on-secondary-container);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+    .example-item.is-interwoven {
+      background: var(--surface-container-high);
+    }
+    .study-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+    .word-dropdown-wrap {
+      position: relative;
+      z-index: 15;
+    }
+    .word-dropdown-trigger {
+      width: 100%;
+      min-height: 48px;
+      padding: var(--space-2) var(--space-4);
+      border-radius: var(--shape-lg-increased);
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid var(--outline-variant);
+    }
+    .word-dropdown-trigger.is-open {
+      border-color: var(--primary);
+      background: var(--surface-container);
+    }
+    .word-dropdown-chevron {
+      transition: transform var(--motion-spatial-fast);
+      flex: none;
+    }
+    .word-dropdown-trigger.is-open .word-dropdown-chevron {
+      transform: rotate(180deg);
+    }
+    .word-dropdown-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      inset-inline: 0;
+      max-height: 330px;
+      overflow-y: auto;
+      border-radius: var(--shape-xl);
+      background: var(--surface-container-lowest);
+      color: var(--on-surface);
+      box-shadow: var(--elevation-3);
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-2);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      animation: snack-up var(--motion-spatial-fast);
+    }
+    [data-theme="dark"] .word-dropdown-menu {
+      background: var(--surface-container);
+    }
+    .word-dropdown-menu[hidden] { display: none; }
+    .word-dropdown-sec-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--primary);
+      padding: 4px 10px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .word-dropdown-item {
+      width: 100%;
+      min-height: 46px;
+      padding: 8px 12px;
+      border-radius: var(--shape-lg);
+      background: var(--surface-container-low);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      text-align: start;
+    }
+    .word-dropdown-item.is-active-word {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
   </style>
 </head>
 <body>
@@ -1594,6 +1688,69 @@
         ]}
       ];
 
+      var WORD_LINKS = {
+        1:  { ctxEn: 'When a rule sounds ambiguous', ctxAr: 'عندما تبدو القاعدة غامضة', infEn: 'clarify ambiguous wording', infAr: 'توضيح الصياغة الغامضة' },
+        2:  { ctxEn: 'Once you have adequate time', ctxAr: 'بمجرد توفر وقتٍ كافٍ', infEn: 'ensure adequate preparation', infAr: 'ضمان الاستعداد الكافي' },
+        3:  { ctxEn: 'When you allocate daily minutes', ctxAr: 'عندما تخصّص دقائق يومية', infEn: 'allocate focused study blocks', infAr: 'تخصيص فترات مذاكرة مركّزة' },
+        4:  { ctxEn: 'While a plan stays coherent', ctxAr: 'بينما تظل الخطة مترابطة', infEn: 'build a coherent structure', infAr: 'بناء بنية مترابطة' },
+        5:  { ctxEn: 'As you compile neat notes', ctxAr: 'عندما تجمع ملاحظاتٍ مرتبة', infEn: 'compile useful word lists', infAr: 'جمع قوائم كلمات مفيدة' },
+        6:  { ctxEn: 'Even after a fair compromise', ctxAr: 'حتى بعد تسويةٍ عادلة', infEn: 'reach a wise compromise', infAr: 'الوصول إلى تسوية حكيمة' },
+        7:  { ctxEn: 'Because recall is crucial', ctxAr: 'لأن الاسترجاع أمرٌ حاسم', infEn: 'protect crucial review habits', infAr: 'حماية عادات المراجعة الحاسمة' },
+        8:  { ctxEn: 'Once you deduce the pattern', ctxAr: 'بمجرد أن تستنتج النمط', infEn: 'deduce meanings from context', infAr: 'استنتاج المعاني من السياق' },
+        9:  { ctxEn: 'Before memory can deteriorate', ctxAr: 'قبل أن تتراجع الذاكرة', infEn: 'prevent skills from starting to deteriorate', infAr: 'منع المهارات من أن تتدهور' },
+        10: { ctxEn: 'As clear patterns emerge', ctxAr: 'مع ظهور الأنماط الواضحة', infEn: 'help new insights emerge', infAr: 'مساعدة الأفكار الجديدة على أن تظهر' },
+        11: { ctxEn: 'To enhance daily retention', ctxAr: 'لتعزيز الحفظ اليومي', infEn: 'enhance your writing quality', infAr: 'تعزيز جودة كتابتك' },
+        12: { ctxEn: 'Since small goals feel feasible', ctxAr: 'ما دامت الأهداف الصغيرة عملية', infEn: 'keep your routine feasible', infAr: 'إبقاء جدولك عملياً' },
+        13: { ctxEn: 'Even when results fluctuate', ctxAr: 'حتى حين تتذبذب النتائج', infEn: 'notice scores fluctuate less', infAr: 'ملاحظة تذبذب النتائج بشكل أقل' },
+        14: { ctxEn: 'Since mistakes are inevitable', ctxAr: 'بما أن الأخطاء حتمية', infEn: 'accept inevitable learning curves', infAr: 'تقبّل المنحنيات الحتمية للتعلّم' },
+        15: { ctxEn: 'With fresh personal insight', ctxAr: 'ببصيرةٍ شخصيةٍ متجددة', infEn: 'gain deeper insight', infAr: 'اكتساب بصيرة أعمق' },
+        16: { ctxEn: 'Whenever an obstacle appears', ctxAr: 'كلما ظهرت عقبةٌ في الطريق', infEn: 'overcome every obstacle', infAr: 'تجاوز كل عقبة' },
+        17: { ctxEn: 'By staying persistent daily', ctxAr: 'بالمثابرة المستمرة يومياً', infEn: 'remain persistent in practice', infAr: 'البقاء مثابراً في التدريب' },
+        18: { ctxEn: 'Even if you feel reluctant', ctxAr: 'حتى لو شعرت بالتردّد', infEn: 'overcome a reluctant start', infAr: 'تجاوز البداية المتردّدة' },
+        19: { ctxEn: 'After substantial progress', ctxAr: 'بعد تحقيق تقدّمٍ ملموس', infEn: 'achieve substantial growth', infAr: 'تحقيق نموٍّ ملموس' },
+        20: { ctxEn: 'With a vivid mental image', ctxAr: 'بوجود صورةٍ ذهنيةٍ حيّة', infEn: 'create vivid associations', infAr: 'صناعة روابط ذهنية حيّة' },
+        2001: { ctxEn: 'To alleviate study pressure', ctxAr: 'لتخفيف ضغط المذاكرة', infEn: 'alleviate mental fatigue', infAr: 'تخفيف الإجهاد الذهني' },
+        2002: { ctxEn: 'When ideas sound articulate', ctxAr: 'حين تبدو الأفكار فصيحة', infEn: 'articulate complex thoughts', infAr: 'التعبير بفصاحة عن الأفكار المعقدة' },
+        2003: { ctxEn: 'As written notes bolster recall', ctxAr: 'بينما تدعم الملاحظات الورقية التذكّر', infEn: 'bolster long-term confidence', infAr: 'تقوية الثقة على المدى الطويل' },
+        2004: { ctxEn: 'During a candid self-check', ctxAr: 'أثناء تقييمٍ ذاتيٍّ صريح', infEn: 'offer candid self-feedback', infAr: 'تقديم مراجعة ذاتية صريحة' },
+        2005: { ctxEn: 'Unlike clandestine shortcuts', ctxAr: 'على عكس الاختصارات الخفية', infEn: 'uncover clandestine nuances', infAr: 'كشف الفوارق الخفية' },
+        2006: { ctxEn: 'Never becoming complacent', ctxAr: 'دون الركون إلى التراخي', infEn: 'avoid feeling complacent', infAr: 'تجنّب الرضا المتراخي' },
+        2007: { ctxEn: 'In a calm, conducive room', ctxAr: 'في غرفةٍ هادئةٍ مهيّئة للتركيز', infEn: 'build habits conducive to mastery', infAr: 'بناء عاداتٍ مُهيّئة للإتقان' },
+        2008: { ctxEn: 'When examples corroborate rules', ctxAr: 'عندما تؤكّد الأمثلةُ القواعدَ', infEn: 'corroborate each meaning', infAr: 'تأكيد كل معنى بالدليل' },
+        2009: { ctxEn: 'If a discrepancy shows up', ctxAr: 'إذا ظهر تبايُنٌ في الفهم', infEn: 'spot any spelling discrepancy', infAr: 'اكتشاف أي تباين إملائي' },
+        2010: { ctxEn: 'To sound truly eloquent', ctxAr: 'لتبدو بليغاً حقاً', infEn: 'write in an eloquent style', infAr: 'الكتابة بأسلوبٍ بليغ' },
+        2011: { ctxEn: 'When learners emulate experts', ctxAr: 'حين يقتدي المتعلّمون بالخبراء', infEn: 'emulate natural phrasing', infAr: 'محاكاة الصياغة الطبيعية' },
+        2012: { ctxEn: 'Through an exhaustive check', ctxAr: 'من خلال مراجعةٍ شاملة', infEn: 'conduct an exhaustive review', infAr: 'إجراء مراجعة شاملة مستقصية' },
+        2013: { ctxEn: 'Aiming for impeccable accuracy', ctxAr: 'سعياً إلى دقةٍ خالية من العيوب', infEn: 'keep your spelling impeccable', infAr: 'إبقاء إملائك بالغ الإتقان' },
+        2014: { ctxEn: 'To mitigate forgetting early', ctxAr: 'للحدّ من النسيان مبكراً', infEn: 'mitigate memory decay', infAr: 'تقليل تلاشي الذاكرة' },
+        2015: { ctxEn: 'Once you grasp each nuance', ctxAr: 'بمجرد استيعاب كل فارق دقيق', infEn: 'respect every subtle nuance', infAr: 'مراعاة كل فارقٍ دقيق' },
+        2016: { ctxEn: 'With a pragmatic plan', ctxAr: 'وفق خطةٍ عملية واقعية', infEn: 'stay pragmatic every week', infAr: 'البقاء عملياً كل أسبوع' },
+        2017: { ctxEn: 'As strong habits proliferate', ctxAr: 'مع انتشار العادات القوية', infEn: 'let good routines proliferate', infAr: 'ترك العادات الجيدة تتكاثر' },
+        2018: { ctxEn: 'Staying resilient after errors', ctxAr: 'بالبقاء مرناً بعد الأخطاء', infEn: 'build a resilient memory', infAr: 'بناء ذاكرةٍ مرنة راسخة' },
+        2019: { ctxEn: 'As you scrutinize each letter', ctxAr: 'بينما تمحّص كل حرفٍ بدقة', infEn: 'scrutinize every sentence', infAr: 'فحص كل جملة بتمحيص' },
+        2020: { ctxEn: 'With a tenacious spirit', ctxAr: 'بروحٍ مثابرة عنيدة لا تتراجع', infEn: 'keep a tenacious focus', infAr: 'الحفاظ على تركيزٍ مثابر لا يتراجع' },
+        4001: { ctxEn: 'Because impressions are ephemeral', ctxAr: 'لأن الانطباعات عابرة وسريعة الزوال', infEn: 'turn ephemeral notes into skill', infAr: 'تحويل الملاحظات العابرة إلى مهارة' },
+        4002: { ctxEn: 'Even where distractions are ubiquitous', ctxAr: 'حتى حيث المشتتات منتشرة في كل مكان', infEn: 'make review ubiquitous daily', infAr: 'جعل المراجعة حاضرةً كل يوم' },
+        4003: { ctxEn: 'Rather than staying equivocal', ctxAr: 'بدلاً من البقاء في موقفٍ ملتبس', infEn: 'replace equivocal guesses', infAr: 'استبدال التخمينات الملتبسة' },
+        4004: { ctxEn: 'With fastidious attention to detail', ctxAr: 'باهتمامٍ شديد التدقيق بالتفاصيل', infEn: 'keep fastidious notebook logs', infAr: 'تدوين سجلٍ شديد التدقيق في الدفتر' },
+        4005: { ctxEn: 'Without letting jargon obfuscate ideas', ctxAr: 'دون ترك المصطلحات تُعمّي الأفكار', infEn: 'refuse to obfuscate meaning', infAr: 'رفض تعمية المعنى' },
+        4006: { ctxEn: 'Guided by perspicacious reading', ctxAr: 'بهديٍ من القراءة ثاقبة البصيرة', infEn: 'develop perspicacious judgment', infAr: 'تنمية بصيرة ثاقبة' },
+        4007: { ctxEn: 'Remaining sanguine through challenges', ctxAr: 'بالبقاء متفائلاً مطمئناً أمام التحديات', infEn: 'keep a sanguine outlook', infAr: 'الحفاظ على نظرة متفائلة مطمئنة' },
+        4008: { ctxEn: 'With a trenchant observation', ctxAr: 'بملاحظةٍ حادّة الذكاء وإصابة المعنى', infEn: 'craft a trenchant summary', infAr: 'صياغة ملخصٍ بليغ ومصيب' },
+        4009: { ctxEn: 'In a magnanimous gesture', ctxAr: 'في لفتةٍ كريمة شهمة', infEn: 'stay magnanimous toward peers', infAr: 'البقاء كريماً شهماً مع الآخرين' },
+        4010: { ctxEn: 'Using quintessential paper tools', ctxAr: 'باستخدام أدوات الورق النموذجية', infEn: 'honor quintessential study craft', infAr: 'التمسّك بأصول المذاكرة النموذجية' },
+        4011: { ctxEn: 'Avoiding any historical anachronism', ctxAr: 'بتجنّب أي مفارقة زمنية', infEn: 'spot an obvious anachronism', infAr: 'تمييز المفارقة الزمنية الواضحة' },
+        4012: { ctxEn: 'Not relying on capricious mood', ctxAr: 'دون الاعتماد على المزاج المتقلّب', infEn: 'resist capricious habits', infAr: 'مقاومة العادات المتقلّبة' },
+        4013: { ctxEn: 'Preventing deleterious fatigue', ctxAr: 'بمنع الإرهاق المؤذي الضارّ', infEn: 'cut deleterious distractions', infAr: 'إزالة المشتتات المؤذية' },
+        4014: { ctxEn: 'Beyond esoteric terms', ctxAr: 'بعيداً عن المصطلحات المغلقة على الخاصة', infEn: 'unpack esoteric concepts', infAr: 'تفكيك المفاهيم العسيرة' },
+        4015: { ctxEn: 'Like a bold iconoclast', ctxAr: 'مثل ناقدٍ جريء للمسلّمات', infEn: 'think like an iconoclast', infAr: 'التفكير بجرأة ناقدة للقوالب' },
+        4016: { ctxEn: 'Even in a laconic note', ctxAr: 'حتى في ملاحظةٍ مقتضبة بليغة', infEn: 'write with laconic clarity', infAr: 'الكتابة بإيجازٍ بليغ واضح' },
+        4017: { ctxEn: 'Thanks to munificent mentoring', ctxAr: 'بفضل توجيهٍ سخيّ العطاء', infEn: 'share munificent encouragement', infAr: 'بذل تشجيعٍ سخيّ العطاء' },
+        4018: { ctxEn: 'Looking past ostensible ease', ctxAr: 'بالنظر لما وراء السهولة الظاهرية', infEn: 'question ostensible certainty', infAr: 'مساءلة اليقين الظاهري' },
+        4019: { ctxEn: 'Knowing there is no panacea', ctxAr: 'مع العلم أنه لا يوجد ترياقٌ سحري', infEn: 'seek real work over a panacea', infAr: 'تفضيل الجهد الحقيقي على الحل السحري' },
+        4020: { ctxEn: 'Giving dialogue true verisimilitude', ctxAr: 'بمنح الحوار صدقَ المحاكاة الواقعية', infEn: 'achieve vivid verisimilitude', infAr: 'تحقيق صدقِ محاكاةٍ حيّ للواقع' }
+      };
+
       /* =======================================================================
          4. Persistent State (localStorage)
          ======================================================================= */
@@ -1723,16 +1880,226 @@
           firstTryHits: 0,
           stepAttempts: {}, // "step_wordIdx" -> attempts
           hadRetry: {}, // wordIdx -> boolean
-          copiedToday: false
+          copiedToday: false,
+          navHistory: [],
+          historySessionIdx: -1,
+          dropdownOpen: false,
+          viewingWordIdx: null
         };
         activeTab = 'study';
         renderApp();
         announce('بدأت جلسة استرجاع تراكمي لـ ' + words.length + ' كلمات');
       }
 
+      function pushNavSnapshot() {
+        var s = activeSession;
+        if (!s) return;
+        s.navHistory.push({
+          introducedCount: s.introducedCount,
+          phase: s.phase,
+          rehearsalQueue: s.rehearsalQueue.slice(),
+          rehearsalPos: s.rehearsalPos,
+          hideSpelling: s.hideSpelling,
+          hideMeaning: s.hideMeaning,
+          revealOverride: s.revealOverride,
+          viewingWordIdx: s.viewingWordIdx
+        });
+        if (s.navHistory.length > 120) s.navHistory.shift();
+      }
+
+      function canStepBack() {
+        var s = activeSession;
+        if (!s) return false;
+        if (s.navHistory && s.navHistory.length > 0) return true;
+        return (s.historySessionIdx + 1) < state.sessions.length;
+      }
+
+      function loadHistoricalSessionForBack(histIdx) {
+        var sess = state.sessions[histIdx];
+        if (!sess) return false;
+        var map = {};
+        getAllWords().forEach(function (w) { map[w.id] = w; });
+        var words = (sess.wordIds || []).map(function (id) { return map[id]; }).filter(Boolean);
+        if (!words.length) return false;
+
+        // Pre-populate navHistory so repeated Back presses step word-by-word through this session too
+        var trail = [];
+        for (var k = 1; k < words.length; k++) {
+          trail.push({
+            introducedCount: k,
+            phase: 'study',
+            rehearsalQueue: [],
+            rehearsalPos: 0,
+            hideSpelling: false,
+            hideMeaning: false,
+            revealOverride: false,
+            viewingWordIdx: null
+          });
+          var q = [];
+          for (var j = 0; j < k; j++) q.push(j);
+          trail.push({
+            introducedCount: k,
+            phase: 'rehearsal',
+            rehearsalQueue: q,
+            rehearsalPos: q.length - 1,
+            hideSpelling: true,
+            hideMeaning: false,
+            revealOverride: false,
+            viewingWordIdx: null
+          });
+        }
+
+        activeSession = {
+          level: sess.level || words[0].level,
+          words: words,
+          introducedCount: words.length,
+          phase: 'study',
+          rehearsalQueue: [],
+          rehearsalPos: 0,
+          hideSpelling: false,
+          hideMeaning: false,
+          revealOverride: false,
+          showTranslations: true,
+          totalTests: sess.totalTests || 0,
+          firstTryHits: sess.firstTryHits || 0,
+          stepAttempts: {},
+          hadRetry: {},
+          copiedToday: false,
+          navHistory: trail,
+          historySessionIdx: histIdx,
+          dropdownOpen: false,
+          viewingWordIdx: null
+        };
+        return true;
+      }
+
+      function stepBackInSession() {
+        var s = activeSession;
+        if (!s) return;
+        s.dropdownOpen = false;
+        if (s.navHistory && s.navHistory.length > 0) {
+          var prev = s.navHistory.pop();
+          s.introducedCount = prev.introducedCount;
+          s.phase = prev.phase;
+          s.rehearsalQueue = prev.rehearsalQueue || [];
+          s.rehearsalPos = prev.rehearsalPos || 0;
+          s.hideSpelling = !!prev.hideSpelling;
+          s.hideMeaning = !!prev.hideMeaning;
+          s.revealOverride = !!prev.revealOverride;
+          s.viewingWordIdx = prev.viewingWordIdx != null ? prev.viewingWordIdx : null;
+          renderApp();
+          return;
+        }
+        // Step back into earlier completed sessions (multiple presses step back across multiple sessions)
+        var nextIdx = s.historySessionIdx + 1;
+        while (nextIdx < state.sessions.length) {
+          if (loadHistoricalSessionForBack(nextIdx)) {
+            showSnackbar('تم الرجوع إلى جلسة سابقة (' + (state.sessions.length - nextIdx) + ')');
+            renderApp();
+            return;
+          }
+          nextIdx++;
+        }
+      }
+
+      function getStudyDropdownLists(s) {
+        var all = getAllWords();
+        var map = {};
+        all.forEach(function (w) { map[w.id] = w; });
+
+        var saved = [];
+        var savedIds = {};
+        // Words already studied in current session (0 .. introducedCount - 1)
+        for (var i = 0; i < s.introducedCount; i++) {
+          var cw = s.words[i];
+          if (cw && !savedIds[cw.id]) {
+            savedIds[cw.id] = true;
+            saved.push({ word: cw, source: 'session', sessionIdx: i, badge: 'الجلسة الحالية', tone: 't-primary' });
+          }
+        }
+        // Words mastered or saved from prior sessions
+        state.sessions.forEach(function (sess) {
+          (sess.wordIds || []).forEach(function (id) {
+            if (!savedIds[id] && map[id]) {
+              savedIds[id] = true;
+              var st = getWordStatus(id);
+              saved.push({
+                word: map[id],
+                source: 'past',
+                badge: st === 'review' ? 'للمراجعة' : 'محفوظة',
+                tone: st === 'review' ? 't-error' : 't-positive'
+              });
+            }
+          });
+        });
+        all.forEach(function (w) {
+          if (!savedIds[w.id] && getWordStatus(w.id) !== 'new') {
+            savedIds[w.id] = true;
+            var st = getWordStatus(w.id);
+            saved.push({
+              word: w,
+              source: 'past',
+              badge: st === 'review' ? 'للمراجعة' : 'محفوظة',
+              tone: st === 'review' ? 't-error' : 't-positive'
+            });
+          }
+        });
+
+        var upcoming = [];
+        var upcomingIds = {};
+        for (var j = s.introducedCount; j < s.words.length; j++) {
+          var uw = s.words[j];
+          if (uw && !upcomingIds[uw.id]) {
+            upcomingIds[uw.id] = true;
+            upcoming.push({ word: uw, source: 'session-next', sessionIdx: j, badge: 'التالي بالجلسة', tone: 't-secondary' });
+          }
+        }
+        all.filter(function (w) { return w.level === s.level; }).forEach(function (w) {
+          if (!savedIds[w.id] && !upcomingIds[w.id] && upcoming.length < 18) {
+            upcomingIds[w.id] = true;
+            upcoming.push({ word: w, source: 'track-next', badge: 'لاحقة · ' + w.level, tone: '' });
+          }
+        });
+
+        return { saved: saved, upcoming: upcoming };
+      }
+
+      function jumpToWordInSession(wordId, source) {
+        var s = activeSession;
+        if (!s) return;
+        pushNavSnapshot();
+        s.dropdownOpen = false;
+        s.revealOverride = false;
+        var idxInSession = s.words.findIndex(function (w) { return w.id === wordId; });
+        if (idxInSession !== -1) {
+          if (idxInSession >= s.introducedCount) {
+            s.introducedCount = idxInSession + 1;
+          }
+          s.phase = 'study';
+          s.viewingWordIdx = idxInSession;
+          s.hideSpelling = false;
+          s.hideMeaning = false;
+          renderApp();
+          return;
+        }
+        // Word from previous or upcoming level track: append into current view smoothly
+        var wordObj = getAllWords().find(function (w) { return w.id === wordId; });
+        if (!wordObj) return;
+        s.words.splice(s.introducedCount, 0, wordObj);
+        s.introducedCount++;
+        s.phase = 'study';
+        s.viewingWordIdx = s.introducedCount - 1;
+        s.hideSpelling = false;
+        s.hideMeaning = false;
+        renderApp();
+      }
+
       function beginRehearsalForCurrentStep() {
         var s = activeSession;
         if (!s) return;
+        pushNavSnapshot();
+        s.viewingWordIdx = null;
+        s.dropdownOpen = false;
         // Build cumulative list: 0 .. introducedCount - 1
         // Put newly introduced word + previously missed words in a balanced order
         var indices = [];
@@ -1756,6 +2123,8 @@
       function handleRehearsalGrade(mastered) {
         var s = activeSession;
         if (!s || s.phase !== 'rehearsal') return;
+        pushNavSnapshot();
+        s.dropdownOpen = false;
         var wIdx = s.rehearsalQueue[s.rehearsalPos];
         var w = s.words[wIdx];
         var stepKey = s.introducedCount + '_' + wIdx;
@@ -1779,6 +2148,7 @@
             // Advance to next new word
             s.introducedCount++;
             s.phase = 'study';
+            s.viewingWordIdx = null;
             s.hideSpelling = false;
             s.hideMeaning = false;
             s.revealOverride = false;
@@ -1847,16 +2217,129 @@
         return String(n);
       }
 
-      function highlightWordInSentence(sentence, targetWord, blankOut) {
+      function highlightWordInSentence(sentence, targetWord, blankOut, linkedWords) {
         var safe = escHtml(sentence);
-        var escapedWord = targetWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        var re = new RegExp('\\b(' + escapedWord + '[a-zA-Z]*)\\b', 'gi');
-        return safe.replace(re, function (match) {
-          if (blankOut) {
-            return '<span class="blank-slot" aria-label="فراغ للكلمة المخفية">______</span>';
+        var linkedMap = {};
+        var terms = [targetWord];
+        (linkedWords || []).forEach(function (lw) {
+          if (lw && lw.toLowerCase() !== targetWord.toLowerCase()) {
+            linkedMap[lw.toLowerCase()] = true;
+            terms.push(lw);
           }
-          return '<mark class="word-hl">' + match + '</mark>';
         });
+        terms.sort(function (a, b) { return b.length - a.length; });
+        var pattern = terms.map(function (t) { return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[a-zA-Z]*'; }).join('|');
+        var re = new RegExp('\\b(' + pattern + ')\\b', 'gi');
+        var targetLower = targetWord.toLowerCase();
+        return safe.replace(re, function (match) {
+          var mLow = match.toLowerCase();
+          if (mLow.indexOf(targetLower) === 0) {
+            if (blankOut) {
+              return '<span class="blank-slot" aria-label="فراغ للكلمة المخفية">______</span>';
+            }
+            return '<mark class="word-hl">' + match + '</mark>';
+          }
+          return '<mark class="word-link" title="كلمة مسترجعة من خطوتك السابقة">' + match + '</mark>';
+        });
+      }
+
+      function getWordLinkMeta(wordObj) {
+        if (WORD_LINKS[wordObj.id]) return WORD_LINKS[wordObj.id];
+        return {
+          ctxEn: 'When using ' + wordObj.word,
+          ctxAr: 'عند استخدام ' + wordObj.word,
+          infEn: 'practice ' + wordObj.word + ' carefully',
+          infAr: 'التدرّب على ' + wordObj.meaningAr
+        };
+      }
+
+      function buildInterwovenExamples(currentWord, session) {
+        var out = [];
+        var currMeta = getWordLinkMeta(currentWord);
+        var currIdx = session.words.findIndex(function (w) { return w.id === currentWord.id; });
+        var limit = currIdx !== -1 ? currIdx : Math.max(0, session.introducedCount - 1);
+
+        // 1. Same-session prior words (Word 1 -> Word 2 -> Word 3...)
+        var samePriors = [];
+        for (var i = 0; i < limit; i++) {
+          var pw = session.words[i];
+          if (pw && pw.id !== currentWord.id) samePriors.push(pw);
+        }
+        if (samePriors.length === 1) {
+          var p1 = getWordLinkMeta(samePriors[0]);
+          out.push({
+            tag: 'ترابط الجلسة · كلمة ' + samePriors[0].word,
+            en: p1.ctxEn + ', it is essential to ' + currMeta.infEn + '.',
+            ar: p1.ctxAr + '، من الضروري ' + currMeta.infAr + '.',
+            linked: [samePriors[0].word]
+          });
+        } else if (samePriors.length >= 2) {
+          var picked = samePriors.length <= 3
+            ? samePriors.slice()
+            : [samePriors[0], samePriors[samePriors.length - 2], samePriors[samePriors.length - 1]];
+          var enParts = picked.map(function (w) { return getWordLinkMeta(w).infEn; });
+          var arParts = picked.map(function (w) { return getWordLinkMeta(w).infAr; });
+          var enList = enParts.length === 2 ? (enParts[0] + ' and ' + enParts[1]) : (enParts[0] + ', ' + enParts[1] + ', and ' + enParts[2]);
+          var arList = arParts.length === 2 ? (arParts[0] + ' و' + arParts[1]) : (arParts[0] + '، و' + arParts[1] + '، و' + arParts[2]);
+          out.push({
+            tag: 'ترابط الجلسة · ' + picked.map(function (w) { return w.word; }).join(' + '),
+            en: 'To ' + currMeta.infEn + ', remember to ' + enList + '.',
+            ar: 'من أجل ' + currMeta.infAr + '، تذكّر أن تحرص على ' + arList + '.',
+            linked: picked.map(function (w) { return w.word; })
+          });
+        }
+
+        // 2. Cross-session periodic recall (Session 1 words in Session 2, Session 1+2 words in Session 3...)
+        var allMap = {};
+        getAllWords().forEach(function (w) { allMap[w.id] = w; });
+        var sessionWordIds = {};
+        session.words.forEach(function (w) { sessionWordIds[w.id] = true; });
+
+        // Collect chronologically from oldest completed session -> newest prior session
+        var olderSessions = [];
+        var startHist = session.historySessionIdx >= 0 ? session.historySessionIdx + 1 : 0;
+        for (var si = state.sessions.length - 1; si >= startHist; si--) {
+          var sessObj = state.sessions[si];
+          if (!sessObj || !sessObj.wordIds) continue;
+          var sessWords = sessObj.wordIds.map(function (id) { return allMap[id]; }).filter(function (w) {
+            return w && !sessionWordIds[w.id] && w.id !== currentWord.id;
+          });
+          if (sessWords.length) olderSessions.push(sessWords);
+        }
+
+        if (olderSessions.length > 0) {
+          var crossPicked = [];
+          var crossSeen = {};
+          // Pick rotating representatives from every prior session (Session 1, Session 2...)
+          for (var sIdx = 0; sIdx < olderSessions.length && crossPicked.length < 2; sIdx++) {
+            var pool = olderSessions[sIdx];
+            var candidate = pool[(currentWord.id + limit + sIdx) % pool.length];
+            if (candidate && !crossSeen[candidate.id]) {
+              crossSeen[candidate.id] = true;
+              crossPicked.push(candidate);
+            }
+          }
+          if (crossPicked.length === 1) {
+            var cm1 = getWordLinkMeta(crossPicked[0]);
+            out.push({
+              tag: 'استرجاع دوري من جلسة سابقة · ' + crossPicked[0].word,
+              en: cm1.ctxEn + ', steady learners ' + currMeta.infEn + '.',
+              ar: cm1.ctxAr + '، يحرص المتعلّم المثابر على ' + currMeta.infAr + '.',
+              linked: [crossPicked[0].word]
+            });
+          } else if (crossPicked.length >= 2) {
+            var cmA = getWordLinkMeta(crossPicked[0]);
+            var cmB = getWordLinkMeta(crossPicked[1]);
+            out.push({
+              tag: 'استرجاع دوري عبر الجلسات · ' + crossPicked.map(function (w) { return w.word; }).join(' + '),
+              en: 'Across sessions, you ' + cmA.infEn + ', ' + cmB.infEn + ', and ' + currMeta.infEn + '.',
+              ar: 'عبر الجلسات المتتالية، تحرص على ' + cmA.infAr + '، و' + cmB.infAr + '، وكذلك ' + currMeta.infAr + '.',
+              linked: crossPicked.map(function (w) { return w.word; })
+            });
+          }
+        }
+
+        return out;
       }
 
       function speakWord(text) {
@@ -1942,7 +2425,9 @@
         refresh: '<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>',
         copy: '<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
         search: '<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
-        arrowForward: '<svg class="icon icon-sm icon-mirror" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>'
+        arrowForward: '<svg class="icon icon-sm icon-mirror" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>',
+        arrowBack: '<svg class="icon icon-sm icon-mirror" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>',
+        chevronDown: '<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>'
       };
 
       /* =======================================================================
@@ -1954,6 +2439,69 @@
         { id: 'bank', label: 'البنك', icon: ICONS.bank },
         { id: 'settings', label: 'الإعدادات', icon: ICONS.settings }
       ];
+
+      var WORD_LINKS = {
+        1:  { ctxEn: 'When a rule sounds ambiguous', ctxAr: 'عندما تبدو القاعدة غامضة', infEn: 'clarify ambiguous wording', infAr: 'توضيح الصياغة الغامضة' },
+        2:  { ctxEn: 'Once you have adequate time', ctxAr: 'بمجرد توفر وقتٍ كافٍ', infEn: 'ensure adequate preparation', infAr: 'ضمان الاستعداد الكافي' },
+        3:  { ctxEn: 'When you allocate daily minutes', ctxAr: 'عندما تخصّص دقائق يومية', infEn: 'allocate focused study blocks', infAr: 'تخصيص فترات مذاكرة مركّزة' },
+        4:  { ctxEn: 'While a plan stays coherent', ctxAr: 'بينما تظل الخطة مترابطة', infEn: 'build a coherent structure', infAr: 'بناء بنية مترابطة' },
+        5:  { ctxEn: 'As you compile neat notes', ctxAr: 'عندما تجمع ملاحظاتٍ مرتبة', infEn: 'compile useful word lists', infAr: 'جمع قوائم كلمات مفيدة' },
+        6:  { ctxEn: 'Even after a fair compromise', ctxAr: 'حتى بعد تسويةٍ عادلة', infEn: 'reach a wise compromise', infAr: 'الوصول إلى تسوية حكيمة' },
+        7:  { ctxEn: 'Because recall is crucial', ctxAr: 'لأن الاسترجاع أمرٌ حاسم', infEn: 'protect crucial review habits', infAr: 'حماية عادات المراجعة الحاسمة' },
+        8:  { ctxEn: 'Once you deduce the pattern', ctxAr: 'بمجرد أن تستنتج النمط', infEn: 'deduce meanings from context', infAr: 'استنتاج المعاني من السياق' },
+        9:  { ctxEn: 'Before memory can deteriorate', ctxAr: 'قبل أن تتراجع الذاكرة', infEn: 'prevent skills from starting to deteriorate', infAr: 'منع المهارات من أن تتدهور' },
+        10: { ctxEn: 'As clear patterns emerge', ctxAr: 'مع ظهور الأنماط الواضحة', infEn: 'help new insights emerge', infAr: 'مساعدة الأفكار الجديدة على أن تظهر' },
+        11: { ctxEn: 'To enhance daily retention', ctxAr: 'لتعزيز الحفظ اليومي', infEn: 'enhance your writing quality', infAr: 'تعزيز جودة كتابتك' },
+        12: { ctxEn: 'Since small goals feel feasible', ctxAr: 'ما دامت الأهداف الصغيرة عملية', infEn: 'keep your routine feasible', infAr: 'إبقاء جدولك عملياً' },
+        13: { ctxEn: 'Even when results fluctuate', ctxAr: 'حتى حين تتذبذب النتائج', infEn: 'notice scores fluctuate less', infAr: 'ملاحظة تذبذب النتائج بشكل أقل' },
+        14: { ctxEn: 'Since mistakes are inevitable', ctxAr: 'بما أن الأخطاء حتمية', infEn: 'accept inevitable learning curves', infAr: 'تقبّل المنحنيات الحتمية للتعلّم' },
+        15: { ctxEn: 'With fresh personal insight', ctxAr: 'ببصيرةٍ شخصيةٍ متجددة', infEn: 'gain deeper insight', infAr: 'اكتساب بصيرة أعمق' },
+        16: { ctxEn: 'Whenever an obstacle appears', ctxAr: 'كلما ظهرت عقبةٌ في الطريق', infEn: 'overcome every obstacle', infAr: 'تجاوز كل عقبة' },
+        17: { ctxEn: 'By staying persistent daily', ctxAr: 'بالمثابرة المستمرة يومياً', infEn: 'remain persistent in practice', infAr: 'البقاء مثابراً في التدريب' },
+        18: { ctxEn: 'Even if you feel reluctant', ctxAr: 'حتى لو شعرت بالتردّد', infEn: 'overcome a reluctant start', infAr: 'تجاوز البداية المتردّدة' },
+        19: { ctxEn: 'After substantial progress', ctxAr: 'بعد تحقيق تقدّمٍ ملموس', infEn: 'achieve substantial growth', infAr: 'تحقيق نموٍّ ملموس' },
+        20: { ctxEn: 'With a vivid mental image', ctxAr: 'بوجود صورةٍ ذهنيةٍ حيّة', infEn: 'create vivid associations', infAr: 'صناعة روابط ذهنية حيّة' },
+        2001: { ctxEn: 'To alleviate study pressure', ctxAr: 'لتخفيف ضغط المذاكرة', infEn: 'alleviate mental fatigue', infAr: 'تخفيف الإجهاد الذهني' },
+        2002: { ctxEn: 'When ideas sound articulate', ctxAr: 'حين تبدو الأفكار فصيحة', infEn: 'articulate complex thoughts', infAr: 'التعبير بفصاحة عن الأفكار المعقدة' },
+        2003: { ctxEn: 'As written notes bolster recall', ctxAr: 'بينما تدعم الملاحظات الورقية التذكّر', infEn: 'bolster long-term confidence', infAr: 'تقوية الثقة على المدى الطويل' },
+        2004: { ctxEn: 'During a candid self-check', ctxAr: 'أثناء تقييمٍ ذاتيٍّ صريح', infEn: 'offer candid self-feedback', infAr: 'تقديم مراجعة ذاتية صريحة' },
+        2005: { ctxEn: 'Unlike clandestine shortcuts', ctxAr: 'على عكس الاختصارات الخفية', infEn: 'uncover clandestine nuances', infAr: 'كشف الفوارق الخفية' },
+        2006: { ctxEn: 'Never becoming complacent', ctxAr: 'دون الركون إلى التراخي', infEn: 'avoid feeling complacent', infAr: 'تجنّب الرضا المتراخي' },
+        2007: { ctxEn: 'In a calm, conducive room', ctxAr: 'في غرفةٍ هادئةٍ مهيّئة للتركيز', infEn: 'build habits conducive to mastery', infAr: 'بناء عاداتٍ مُهيّئة للإتقان' },
+        2008: { ctxEn: 'When examples corroborate rules', ctxAr: 'عندما تؤكّد الأمثلةُ القواعدَ', infEn: 'corroborate each meaning', infAr: 'تأكيد كل معنى بالدليل' },
+        2009: { ctxEn: 'If a discrepancy shows up', ctxAr: 'إذا ظهر تبايُنٌ في الفهم', infEn: 'spot any spelling discrepancy', infAr: 'اكتشاف أي تباين إملائي' },
+        2010: { ctxEn: 'To sound truly eloquent', ctxAr: 'لتبدو بليغاً حقاً', infEn: 'write in an eloquent style', infAr: 'الكتابة بأسلوبٍ بليغ' },
+        2011: { ctxEn: 'When learners emulate experts', ctxAr: 'حين يقتدي المتعلّمون بالخبراء', infEn: 'emulate natural phrasing', infAr: 'محاكاة الصياغة الطبيعية' },
+        2012: { ctxEn: 'Through an exhaustive check', ctxAr: 'من خلال مراجعةٍ شاملة', infEn: 'conduct an exhaustive review', infAr: 'إجراء مراجعة شاملة مستقصية' },
+        2013: { ctxEn: 'Aiming for impeccable accuracy', ctxAr: 'سعياً إلى دقةٍ خالية من العيوب', infEn: 'keep your spelling impeccable', infAr: 'إبقاء إملائك بالغ الإتقان' },
+        2014: { ctxEn: 'To mitigate forgetting early', ctxAr: 'للحدّ من النسيان مبكراً', infEn: 'mitigate memory decay', infAr: 'تقليل تلاشي الذاكرة' },
+        2015: { ctxEn: 'Once you grasp each nuance', ctxAr: 'بمجرد استيعاب كل فارق دقيق', infEn: 'respect every subtle nuance', infAr: 'مراعاة كل فارقٍ دقيق' },
+        2016: { ctxEn: 'With a pragmatic plan', ctxAr: 'وفق خطةٍ عملية واقعية', infEn: 'stay pragmatic every week', infAr: 'البقاء عملياً كل أسبوع' },
+        2017: { ctxEn: 'As strong habits proliferate', ctxAr: 'مع انتشار العادات القوية', infEn: 'let good routines proliferate', infAr: 'ترك العادات الجيدة تتكاثر' },
+        2018: { ctxEn: 'Staying resilient after errors', ctxAr: 'بالبقاء مرناً بعد الأخطاء', infEn: 'build a resilient memory', infAr: 'بناء ذاكرةٍ مرنة راسخة' },
+        2019: { ctxEn: 'As you scrutinize each letter', ctxAr: 'بينما تمحّص كل حرفٍ بدقة', infEn: 'scrutinize every sentence', infAr: 'فحص كل جملة بتمحيص' },
+        2020: { ctxEn: 'With a tenacious spirit', ctxAr: 'بروحٍ مثابرة عنيدة لا تتراجع', infEn: 'keep a tenacious focus', infAr: 'الحفاظ على تركيزٍ مثابر لا يتراجع' },
+        4001: { ctxEn: 'Because impressions are ephemeral', ctxAr: 'لأن الانطباعات عابرة وسريعة الزوال', infEn: 'turn ephemeral notes into skill', infAr: 'تحويل الملاحظات العابرة إلى مهارة' },
+        4002: { ctxEn: 'Even where distractions are ubiquitous', ctxAr: 'حتى حيث المشتتات منتشرة في كل مكان', infEn: 'make review ubiquitous daily', infAr: 'جعل المراجعة حاضرةً كل يوم' },
+        4003: { ctxEn: 'Rather than staying equivocal', ctxAr: 'بدلاً من البقاء في موقفٍ ملتبس', infEn: 'replace equivocal guesses', infAr: 'استبدال التخمينات الملتبسة' },
+        4004: { ctxEn: 'With fastidious attention to detail', ctxAr: 'باهتمامٍ شديد التدقيق بالتفاصيل', infEn: 'keep fastidious notebook logs', infAr: 'تدوين سجلٍ شديد التدقيق في الدفتر' },
+        4005: { ctxEn: 'Without letting jargon obfuscate ideas', ctxAr: 'دون ترك المصطلحات تُعمّي الأفكار', infEn: 'refuse to obfuscate meaning', infAr: 'رفض تعمية المعنى' },
+        4006: { ctxEn: 'Guided by perspicacious reading', ctxAr: 'بهديٍ من القراءة ثاقبة البصيرة', infEn: 'develop perspicacious judgment', infAr: 'تنمية بصيرة ثاقبة' },
+        4007: { ctxEn: 'Remaining sanguine through challenges', ctxAr: 'بالبقاء متفائلاً مطمئناً أمام التحديات', infEn: 'keep a sanguine outlook', infAr: 'الحفاظ على نظرة متفائلة مطمئنة' },
+        4008: { ctxEn: 'With a trenchant observation', ctxAr: 'بملاحظةٍ حادّة الذكاء وإصابة المعنى', infEn: 'craft a trenchant summary', infAr: 'صياغة ملخصٍ بليغ ومصيب' },
+        4009: { ctxEn: 'In a magnanimous gesture', ctxAr: 'في لفتةٍ كريمة شهمة', infEn: 'stay magnanimous toward peers', infAr: 'البقاء كريماً شهماً مع الآخرين' },
+        4010: { ctxEn: 'Using quintessential paper tools', ctxAr: 'باستخدام أدوات الورق النموذجية', infEn: 'honor quintessential study craft', infAr: 'التمسّك بأصول المذاكرة النموذجية' },
+        4011: { ctxEn: 'Avoiding any historical anachronism', ctxAr: 'بتجنّب أي مفارقة زمنية', infEn: 'spot an obvious anachronism', infAr: 'تمييز المفارقة الزمنية الواضحة' },
+        4012: { ctxEn: 'Not relying on capricious mood', ctxAr: 'دون الاعتماد على المزاج المتقلّب', infEn: 'resist capricious habits', infAr: 'مقاومة العادات المتقلّبة' },
+        4013: { ctxEn: 'Preventing deleterious fatigue', ctxAr: 'بمنع الإرهاق المؤذي الضارّ', infEn: 'cut deleterious distractions', infAr: 'إزالة المشتتات المؤذية' },
+        4014: { ctxEn: 'Beyond esoteric terms', ctxAr: 'بعيداً عن المصطلحات المغلقة على الخاصة', infEn: 'unpack esoteric concepts', infAr: 'تفكيك المفاهيم العسيرة' },
+        4015: { ctxEn: 'Like a bold iconoclast', ctxAr: 'مثل ناقدٍ جريء للمسلّمات', infEn: 'think like an iconoclast', infAr: 'التفكير بجرأة ناقدة للقوالب' },
+        4016: { ctxEn: 'Even in a laconic note', ctxAr: 'حتى في ملاحظةٍ مقتضبة بليغة', infEn: 'write with laconic clarity', infAr: 'الكتابة بإيجازٍ بليغ واضح' },
+        4017: { ctxEn: 'Thanks to munificent mentoring', ctxAr: 'بفضل توجيهٍ سخيّ العطاء', infEn: 'share munificent encouragement', infAr: 'بذل تشجيعٍ سخيّ العطاء' },
+        4018: { ctxEn: 'Looking past ostensible ease', ctxAr: 'بالنظر لما وراء السهولة الظاهرية', infEn: 'question ostensible certainty', infAr: 'مساءلة اليقين الظاهري' },
+        4019: { ctxEn: 'Knowing there is no panacea', ctxAr: 'مع العلم أنه لا يوجد ترياقٌ سحري', infEn: 'seek real work over a panacea', infAr: 'تفضيل الجهد الحقيقي على الحل السحري' },
+        4020: { ctxEn: 'Giving dialogue true verisimilitude', ctxAr: 'بمنح الحوار صدقَ المحاكاة الواقعية', infEn: 'achieve vivid verisimilitude', infAr: 'تحقيق صدقِ محاكاةٍ حيّ للواقع' }
+      };
 
       function renderNavigation() {
         var bottom = document.getElementById('bottomNav');
@@ -2163,10 +2711,16 @@
         }
 
         var isRehearsal = s.phase === 'rehearsal';
-        var currentWord = isRehearsal ? s.words[s.rehearsalQueue[s.rehearsalPos]] : s.words[s.introducedCount - 1];
+        var activeWordIdx = isRehearsal
+          ? s.rehearsalQueue[s.rehearsalPos]
+          : (s.viewingWordIdx != null ? s.viewingWordIdx : (s.introducedCount - 1));
+        var currentWord = s.words[activeWordIdx];
         var levelMeta = LEVEL_META[currentWord.level] || LEVEL_META.B2;
         var hideSpelling = s.hideSpelling && !s.revealOverride;
         var hideMeaning = s.hideMeaning && !s.revealOverride;
+        var dd = getStudyDropdownLists(s);
+        var backEnabled = canStepBack();
+        var interwoven = buildInterwovenExamples(currentWord, s);
 
         // Calculate session progress
         var totalSteps = s.words.length;
@@ -2176,9 +2730,75 @@
 
         var phaseBanner = isRehearsal
           ? 'اختبار تراكمي (' + (s.rehearsalPos + 1) + ' من ' + s.rehearsalQueue.length + ') · كلمات ١–' + s.introducedCount
-          : 'تعلّم كلمة جديدة (' + s.introducedCount + ' من ' + s.words.length + ')';
+          : 'تعلّم كلمة جديدة (' + (activeWordIdx + 1) + ' من ' + s.words.length + ')';
 
         var html = '';
+
+        // Top Control Row: Back Button (within session & across sessions) + Session Pill
+        html += (
+          '<div class="study-top-row">' +
+            '<button type="button" class="ex-btn size-sm v-tonal ex-press" data-action="step-back" ' + (backEnabled ? '' : 'disabled') + ' aria-label="رجوع إلى الكلمة أو الجلسة السابقة">' +
+              ICONS.arrowBack + '<span>رجوع</span>' +
+            '</button>' +
+            (s.historySessionIdx >= 0
+              ? '<span class="ex-badge t-tertiary">جلسة سابقة #' + (state.sessions.length - s.historySessionIdx) + '</span>'
+              : '<span class="ex-badge t-primary"><bdi dir="ltr">' + escHtml(s.level) + '</bdi> · جلسة نشطة</span>') +
+            '<button type="button" class="ex-btn size-sm v-text ex-press" data-action="end-session-early">إنهاء</button>' +
+          '</div>'
+        );
+
+        // Elegant Dropdown Always Present During Training (Saved Words + Upcoming Words)
+        html += (
+          '<div class="word-dropdown-wrap" id="wordDropdownWrap">' +
+            '<button type="button" class="word-dropdown-trigger ex-press' + (s.dropdownOpen ? ' is-open' : '') + '" data-action="toggle-word-dropdown" aria-expanded="' + (!!s.dropdownOpen) + '" aria-controls="wordDropdownMenu">' +
+              '<span style="display:flex;align-items:center;gap:8px;min-width:0;">' +
+                '<span class="ex-badge t-positive">محفوظة ' + dd.saved.length + '</span>' +
+                '<span class="ex-badge t-secondary">لاحقة ' + dd.upcoming.length + '</span>' +
+              '</span>' +
+              '<span style="display:flex;align-items:center;gap:4px;color:var(--on-surface-variant);">' +
+                '<span>قائمة الكلمات</span>' +
+                '<span class="word-dropdown-chevron">' + ICONS.chevronDown + '</span>' +
+              '</span>' +
+            '</button>' +
+            '<div class="word-dropdown-menu" id="wordDropdownMenu"' + (s.dropdownOpen ? '' : ' hidden') + ' role="menu" aria-label="الكلمات المحفوظة واللاحقة">' +
+              '<div class="word-dropdown-sec-title"><span>الكلمات المحفوظة والمُتعلَّمة</span><span class="mono">' + dd.saved.length + '</span></div>' +
+              (dd.saved.length
+                ? dd.saved.map(function (item) {
+                    var isCur = item.word.id === currentWord.id;
+                    return (
+                      '<button type="button" class="word-dropdown-item ex-press' + (isCur ? ' is-active-word' : '') + '" role="menuitem" data-jump-word="' + item.word.id + '" data-jump-source="' + item.source + '">' +
+                        '<div style="min-width:0;flex:1;">' +
+                          '<div style="display:flex;align-items:center;gap:8px;">' +
+                            '<strong class="ltr" dir="ltr" style="font-size:14px;">' + escHtml(item.word.word) + '</strong>' +
+                            '<span class="t-body-sm" style="color:var(--primary);font-weight:700;">' + escHtml(item.word.arPronunciation) + '</span>' +
+                          '</div>' +
+                          '<div class="t-body-sm" style="color:var(--on-surface-variant);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escHtml(item.word.meaningAr) + '</div>' +
+                        '</div>' +
+                        '<span class="ex-badge ' + item.tone + '">' + item.badge + '</span>' +
+                      '</button>'
+                    );
+                  }).join('')
+                : '<div class="t-body-sm" style="padding:8px 12px;color:var(--on-surface-variant);">لا توجد كلمات محفوظة بعد</div>') +
+              '<div class="word-dropdown-sec-title" style="color:var(--secondary);margin-top:4px;"><span>الكلمات اللاحقة</span><span class="mono">' + dd.upcoming.length + '</span></div>' +
+              (dd.upcoming.length
+                ? dd.upcoming.map(function (item) {
+                    return (
+                      '<button type="button" class="word-dropdown-item ex-press" role="menuitem" data-jump-word="' + item.word.id + '" data-jump-source="' + item.source + '">' +
+                        '<div style="min-width:0;flex:1;">' +
+                          '<div style="display:flex;align-items:center;gap:8px;">' +
+                            '<strong class="ltr" dir="ltr" style="font-size:14px;">' + escHtml(item.word.word) + '</strong>' +
+                            '<span class="mono" style="font-size:11px;color:var(--on-surface-variant);">#' + item.word.id + '</span>' +
+                          '</div>' +
+                          '<div class="t-body-sm" style="color:var(--on-surface-variant);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escHtml(item.word.meaningAr) + '</div>' +
+                        '</div>' +
+                        '<span class="ex-badge ' + item.tone + '">' + item.badge + '</span>' +
+                      '</button>'
+                    );
+                  }).join('')
+                : '<div class="t-body-sm" style="padding:8px 12px;color:var(--on-surface-variant);">أتممت كل الكلمات المتاحة في هذا المستوى</div>') +
+            '</div>' +
+          '</div>'
+        );
 
         // Progress + Cumulative Trail
         html += (
@@ -2223,7 +2843,7 @@
               '<span class="ex-badge ' + levelMeta.badgeTone + '"><span class="dot"></span><bdi dir="ltr">' + escHtml(currentWord.level) + '</bdi> · ' + levelMeta.nameAr + '</span>' +
               '<span class="ex-badge mono">#' + currentWord.id + ' / 6000</span>' +
             '</div>' +
-            '<button type="button" class="ex-btn size-sm v-text ex-press" data-action="end-session-early">إنهاء</button>' +
+            (isRehearsal ? '<span class="ex-badge t-secondary">وضع الاختبار</span>' : '') +
           '</div>'
         );
 
@@ -2285,6 +2905,17 @@
             '</button>' +
           '</div>' +
           '<div style="display:flex;flex-direction:column;gap:8px;">' +
+            interwoven.map(function (ix) {
+              return (
+                '<div class="example-item is-interwoven">' +
+                  '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">' +
+                    '<span class="ex-badge t-secondary">' + escHtml(ix.tag) + '</span>' +
+                  '</div>' +
+                  '<div class="example-en" dir="ltr">' + highlightWordInSentence(ix.en, currentWord.word, hideSpelling, ix.linked) + '</div>' +
+                  (s.showTranslations ? '<div class="example-ar">' + escHtml(ix.ar) + '</div>' : '') +
+                '</div>'
+              );
+            }).join('') +
             (currentWord.examples || []).map(function (ex) {
               return (
                 '<div class="example-item">' +
@@ -2642,7 +3273,15 @@
         var btn = e.target.closest('button, [data-tab], [data-action]');
         if (!btn) {
           if (e.target.id === 'sheetBackdrop') closeSheet();
+          if (activeSession && activeSession.dropdownOpen && !e.target.closest('#wordDropdownWrap')) {
+            activeSession.dropdownOpen = false;
+            renderApp();
+          }
           return;
+        }
+
+        if (activeSession && activeSession.dropdownOpen && !e.target.closest('#wordDropdownWrap')) {
+          activeSession.dropdownOpen = false;
         }
 
         var tab = btn.getAttribute('data-tab');
@@ -2711,7 +3350,19 @@
         if (settingKey === 'theme') { state.theme = state.theme === 'dark' ? 'light' : 'dark'; saveState(); renderApp(); return; }
         if (settingKey === 'amoled') { state.amoled = !state.amoled; saveState(); renderApp(); return; }
 
+        var jumpWord = btn.getAttribute('data-jump-word');
+        if (jumpWord) {
+          jumpToWordInSession(Number(jumpWord), btn.getAttribute('data-jump-source'));
+          return;
+        }
+
         var action = btn.getAttribute('data-action');
+        if (action === 'step-back') { stepBackInSession(); return; }
+        if (action === 'toggle-word-dropdown' && activeSession) {
+          activeSession.dropdownOpen = !activeSession.dropdownOpen;
+          renderApp();
+          return;
+        }
         if (action === 'start-session') { startSession(); return; }
         if (action === 'start-due') { startSession('due'); return; }
         if (action === 'begin-rehearsal') { beginRehearsalForCurrentStep(); return; }
@@ -2750,7 +3401,10 @@
       document.getElementById('railStartBtn').addEventListener('click', function () { startSession(); });
       document.getElementById('sheetCloseBtn').addEventListener('click', closeSheet);
       document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && !document.getElementById('sheetBackdrop').hidden) closeSheet();
+        if (e.key === 'Escape') {
+          if (!document.getElementById('sheetBackdrop').hidden) closeSheet();
+          else if (activeSession && activeSession.dropdownOpen) { activeSession.dropdownOpen = false; renderApp(); }
+        }
       });
 
       // Live status bar clock
